@@ -6,19 +6,21 @@ const express    = require('express');
 const cors       = require('cors');
 const nodemailer = require('nodemailer');
 const path       = require('path');
+const fs         = require('fs');
 
 const app  = express();
 const PORT = process.env.PORT || 5000;
+const isProd = process.env.NODE_ENV === 'production';
 
 // ─── Middleware ───────────────────────────────────────────────────────────────
 app.use(express.json());
-app.use(cors({
-  origin: [
-    'http://localhost:5173',  // Vite dev server
-    'http://localhost:4173',  // Vite preview
-  ],
-  methods: ['POST'],
-}));
+
+if (!isProd) {
+  app.use(cors({
+    origin: ['http://localhost:5173', 'http://localhost:4173'],
+    methods: ['POST'],
+  }));
+}
 
 // ─── Nodemailer transporter ───────────────────────────────────────────────────
 const transporter = nodemailer.createTransport({
@@ -147,6 +149,13 @@ ${message}
 
 // ─── Health check ─────────────────────────────────────────────────────────────
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+
+// ─── Serve built frontend in production ──────────────────────────────────────
+const distPath = path.join(__dirname, '..', 'dist');
+if (isProd && fs.existsSync(distPath)) {
+  app.use(express.static(distPath));
+  app.get('*', (_req, res) => res.sendFile(path.join(distPath, 'index.html')));
+}
 
 // ─── Start ────────────────────────────────────────────────────────────────────
 app.listen(PORT, () => {
