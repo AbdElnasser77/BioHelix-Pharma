@@ -12,6 +12,7 @@ dist
 dist-ssr
 server/.env*
 *.local
+README.md
 
 # Editor directories and files
 .vscode/*
