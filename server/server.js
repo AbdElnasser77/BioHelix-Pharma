@@ -3,24 +3,15 @@
 require('dotenv').config();
 
 const express    = require('express');
-const cors       = require('cors');
 const nodemailer = require('nodemailer');
 const path       = require('path');
 const fs         = require('fs');
 
 const app  = express();
-const PORT = process.env.PORT || 5000;
-const isProd = process.env.NODE_ENV === 'production';
+const PORT = parseInt(process.env.PORT, 10) || 3000;
 
 // ─── Middleware ───────────────────────────────────────────────────────────────
 app.use(express.json());
-
-if (!isProd) {
-  app.use(cors({
-    origin: ['http://localhost:5173', 'http://localhost:4173'],
-    methods: ['POST'],
-  }));
-}
 
 // ─── Nodemailer transporter ───────────────────────────────────────────────────
 const transporter = nodemailer.createTransport({
@@ -81,53 +72,36 @@ ${message}
     }],
     html: `
       <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #0a0a0c; border-radius: 16px; overflow: hidden; border: 1px solid rgba(44,158,138,0.2);">
-        <!-- Header with gradient line -->
         <div style="background: linear-gradient(90deg, transparent, #2C9E8A, transparent); height: 2px;"></div>
         <div style="padding: 40px 40px 32px; text-align: center;">
           <img src="cid:biohelixlogo" alt="BioHelix" style="height: 60px; width: auto;" />
           <div style="margin-top: 16px; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #2C9E8A;">New Contact Form Submission</div>
         </div>
-
-        <!-- Divider -->
         <div style="margin: 0 40px; height: 1px; background: linear-gradient(90deg, transparent, rgba(44,158,138,0.25), transparent);"></div>
-
-        <!-- Contact details -->
         <div style="padding: 32px 40px;">
           <table style="width: 100%; border-collapse: collapse;">
-            <tr>
-              <td style="padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04);">
-                <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #6b6b75; margin-bottom: 4px;">Name</div>
-                <div style="font-size: 15px; color: #fcfcfc; font-weight: 500;">${escapeHtml(name)}</div>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04);">
-                <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #6b6b75; margin-bottom: 4px;">Phone</div>
-                <div style="font-size: 15px; color: #fcfcfc;">${escapeHtml(phone)}</div>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04);">
-                <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #6b6b75; margin-bottom: 4px;">Email</div>
-                <div style="font-size: 15px;"><a href="mailto:${escapeHtml(email)}" style="color: #2C9E8A; text-decoration: none;">${escapeHtml(email)}</a></div>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04);">
-                <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #6b6b75; margin-bottom: 4px;">Subject</div>
-                <div style="font-size: 15px; color: #fcfcfc;">${escapeHtml(subject)}</div>
-              </td>
-            </tr>
+            <tr><td style="padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04);">
+              <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #6b6b75; margin-bottom: 4px;">Name</div>
+              <div style="font-size: 15px; color: #fcfcfc; font-weight: 500;">${escapeHtml(name)}</div>
+            </td></tr>
+            <tr><td style="padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04);">
+              <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #6b6b75; margin-bottom: 4px;">Phone</div>
+              <div style="font-size: 15px; color: #fcfcfc;">${escapeHtml(phone)}</div>
+            </td></tr>
+            <tr><td style="padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04);">
+              <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #6b6b75; margin-bottom: 4px;">Email</div>
+              <div style="font-size: 15px;"><a href="mailto:${escapeHtml(email)}" style="color: #2C9E8A; text-decoration: none;">${escapeHtml(email)}</a></div>
+            </td></tr>
+            <tr><td style="padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04);">
+              <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #6b6b75; margin-bottom: 4px;">Subject</div>
+              <div style="font-size: 15px; color: #fcfcfc;">${escapeHtml(subject)}</div>
+            </td></tr>
           </table>
         </div>
-
-        <!-- Message -->
         <div style="margin: 0 40px; padding: 24px; background: #121216; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
           <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #6b6b75; margin-bottom: 12px;">Message</div>
           <div style="font-size: 14px; color: #a0a0ab; line-height: 1.8; white-space: pre-wrap;">${escapeHtml(message)}</div>
         </div>
-
-        <!-- Footer -->
         <div style="padding: 32px 40px; text-align: center;">
           <div style="margin-bottom: 16px; height: 1px; background: linear-gradient(90deg, transparent, rgba(44,158,138,0.15), transparent);"></div>
           <div style="font-size: 11px; color: #3a3a42; letter-spacing: 0.5px;">
@@ -159,7 +133,7 @@ if (fs.existsSync(distPath)) {
 
 // ─── Start ────────────────────────────────────────────────────────────────────
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`\n  ✦  BioHelix server running on port ${PORT}\n`);
+  console.log(`\n  ✦  BioHelix server listening on 0.0.0.0:${PORT} (PORT env: ${process.env.PORT})\n`);
 });
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
