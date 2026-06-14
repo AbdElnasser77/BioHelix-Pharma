@@ -1,5 +1,10 @@
 'use strict';
 
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught exception:', err);
+  process.exit(1);
+});
+
 require('dotenv').config();
 
 const express    = require('express');
@@ -132,8 +137,13 @@ if (fs.existsSync(distPath)) {
 }
 
 // ─── Start ────────────────────────────────────────────────────────────────────
-app.listen(PORT, '0.0.0.0', () => {
+const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`\n  ✦  BioHelix server listening on 0.0.0.0:${PORT} (PORT env: ${process.env.PORT})\n`);
+});
+
+server.on('error', (err) => {
+  console.error('Server listen error:', err);
+  process.exit(1);
 });
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
