@@ -150,16 +150,16 @@ ${message}
 // ─── Health check ─────────────────────────────────────────────────────────────
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
-// ─── Serve built frontend in production ──────────────────────────────────────
+// ─── Serve built frontend ─────────────────────────────────────────────────────
 const distPath = path.join(__dirname, '..', 'dist');
-if (isProd && fs.existsSync(distPath)) {
+if (fs.existsSync(distPath)) {
   app.use(express.static(distPath));
   app.get('*', (_req, res) => res.sendFile(path.join(distPath, 'index.html')));
 }
 
 // ─── Start ────────────────────────────────────────────────────────────────────
-app.listen(PORT, () => {
-  console.log(`\n  ✦  BioHelix server running at http://localhost:${PORT}\n`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`\n  ✦  BioHelix server running on port ${PORT}\n`);
 });
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
